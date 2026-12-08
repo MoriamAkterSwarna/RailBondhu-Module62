@@ -51,7 +51,7 @@ export function ChatAssistant() {
           history,
         }),
       });
-      const data = (res as any).data ?? res;
+      const data = res.data ?? res;
       if (data?.interactionId) setInteractionId(data.interactionId);
       setMessages((prev) => [
         ...prev,
@@ -73,13 +73,15 @@ export function ChatAssistant() {
     }
   }
 
-  handleSendRef.current = handleSend;
+  useEffect(() => {
+    handleSendRef.current = handleSend;
+  });
 
   useEffect(() => {
     let active = true;
-    api<{ data?: string[] }>("/chat/faq")
-      .then((res: any) => {
-        const data = res?.data ?? res;
+    api<string[] | { data?: string[] }>("/chat/faq")
+      .then((res) => {
+        const data = Array.isArray(res) ? res : res.data;
         if (active && Array.isArray(data) && data.length) setFaqSuggestions(data);
       })
       .catch(() => {});

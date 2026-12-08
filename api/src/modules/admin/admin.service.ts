@@ -1,6 +1,6 @@
-import { ObjectId } from "mongodb";
+import { ObjectId, type Filter } from "mongodb";
 import { getBookingAnalytics } from "../booking/booking.analytics.js";
-import { Booking } from "../booking/booking.model.js";
+import { Booking, type BookingDoc } from "../booking/booking.model.js";
 import type { StationRef } from "../booking/booking.model.js";
 import { db } from "../../config/db.js";
 import { Station } from "../station/station.model.js";
@@ -10,6 +10,7 @@ import {
   Train,
   type TrainDoc,
 } from "../train/train.model.js";
+import { buildMeta, type Pagination } from "../../utils/pagination.js";
 import type { AdminStats, AdminTrain } from "./admin.model.js";
 
 const users = db.client
@@ -109,7 +110,20 @@ const getStats = async (): Promise<AdminStats> => {
   };
 };
 
-const listBookings = () => Booking.find().sort({ createdAt: -1 }).toArray();
+const listBookings = async (
+  filter: Filter<BookingDoc>,
+  { page, limit, skip }: Pagination,
+) => {
+  const [data, total] = await Promise.all([
+    Booking.find(filter)
+      .sort({ createdAt: -1, _id: -1 })
+      .skip(skip)
+      .limit(limit)
+      .toArray(),
+    Booking.countDocuments(filter),
+  ]);
+  return { data, meta: buildMeta(page, limit, total) };
+};
 
 export const adminService = {
   listTrains,

@@ -82,6 +82,52 @@ const getBookingsByOperator = async (
     .toArray();
 };
 
+const cancelBookingByOperator = async (
+  operatorId: string,
+  pnr: string,
+): Promise<TripBooking | null> => {
+  const booking = await Booking.findOne({ pnr });
+  if (!booking) return null;
+
+  const train = await Train.findOne(
+    { _id: booking.trainId, operatorId },
+    { projection: { _id: 1 } },
+  );
+  if (!train) return null;
+
+  if (booking.status === "CANCELLED") {
+    throw new Error("Trip is already cancelled");
+  }
+  if (booking.status === "FAILED") {
+    throw new Error("Failed bookings cannot be cancelled");
+  }
+
+  return Booking.findOneAndUpdate(
+    { _id: booking._id },
+    { $set: { status: "CANCELLED", updatedAt: new Date() } },
+    {
+      returnDocument: "after",
+      projection: {
+        _id: 0,
+        pnr: 1,
+        trainName: 1,
+        trainNumber: 1,
+        from: 1,
+        to: 1,
+        date: 1,
+        departureTime: 1,
+        arrivalTime: 1,
+        className: 1,
+        coach: 1,
+        seats: 1,
+        passengers: 1,
+        total: 1,
+        status: 1,
+      },
+    },
+  );
+};
+
 const getStatsByOperator = async (
   operatorId: string,
 ): Promise<OperatorStats> => {
@@ -156,6 +202,7 @@ export const trainService = {
   createTrain,
   getTrainsByOperator,
   getBookingsByOperator,
+  cancelBookingByOperator,
   getStatsByOperator,
   getTrainById,
   listSchedule,

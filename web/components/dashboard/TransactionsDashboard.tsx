@@ -70,8 +70,8 @@ export function TransactionsDashboard({ role }: { role: TransactionsRole }) {
     let active = true;
     const request =
       role === "passenger"
-        ? fetchPassengerTransactions(identity)
-        : fetchOperatorTransactions(identity);
+        ? fetchPassengerTransactions()
+        : fetchOperatorTransactions();
     request
       .then((result) => {
         if (active) {

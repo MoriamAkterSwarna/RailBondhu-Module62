@@ -11,9 +11,13 @@ import {
 } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { MonthlyBookingsChart } from "@/components/dashboard/MonthlyBookingsChart";
-import { api, fetchStations, type Station } from "@/lib/api";
+import { fetchStations, type Station } from "@/lib/api";
 import { authClient } from "@/lib/auth-client";
-import { fetchOperatorStats, type OperatorStats } from "@/lib/operator";
+import {
+  fetchOperatorStats,
+  fetchOperatorTrains,
+  type OperatorStats,
+} from "@/lib/operator";
 import type { Train } from "@/types/train";
 
 export default function OperatorDashboardPage() {
@@ -31,9 +35,9 @@ export default function OperatorDashboardPage() {
 
     let active = true;
     Promise.all([
-      api<Train[]>(`/trains?operatorId=${encodeURIComponent(operatorId)}`),
+      fetchOperatorTrains(),
       fetchStations(),
-      fetchOperatorStats(operatorId),
+      fetchOperatorStats(),
     ])
       .then(([data, stationList, operatorStats]) => {
         if (active) {

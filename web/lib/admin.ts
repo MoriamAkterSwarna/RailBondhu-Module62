@@ -1,6 +1,7 @@
-import { api } from "@/lib/api";
+import { authApi } from "@/lib/api";
 import type { Booking, StationRef } from "@/types/booking";
 import type { MonthlyDashboardStat } from "@/types/dashboard";
+import type { Paginated } from "@/types/pagination";
 import type { SeatClassCode } from "@/types/train";
 
 export type TrainStatus = "pending" | "published" | "rejected";
@@ -42,14 +43,34 @@ export type AdminStats = {
   monthly: MonthlyDashboardStat[];
 };
 
-export const fetchAdminTrains = () => api<AdminTrain[]>("/admin/trains");
+export type AdminBookingQuery = {
+  page?: number;
+  limit?: number;
+  status?: string;
+  search?: string;
+};
+
+export const fetchAdminTrains = () => authApi<AdminTrain[]>("/admin/trains");
 
 export const setTrainStatus = (id: string, status: TrainStatus) =>
-  api<AdminTrain>(`/admin/trains/${encodeURIComponent(id)}/status`, {
+  authApi<AdminTrain>(`/admin/trains/${encodeURIComponent(id)}/status`, {
     method: "PATCH",
     body: JSON.stringify({ status }),
   });
 
-export const fetchAdminStats = () => api<AdminStats>("/admin/stats");
+export const fetchAdminStats = () => authApi<AdminStats>("/admin/stats");
 
-export const fetchAdminBookings = () => api<Booking[]>("/admin/bookings");
+export const fetchAdminBookings = ({
+  page = 1,
+  limit = 10,
+  status,
+  search,
+}: AdminBookingQuery = {}) => {
+  const params = new URLSearchParams({
+    page: String(page),
+    limit: String(limit),
+  });
+  if (status) params.set("status", status);
+  if (search) params.set("search", search);
+  return authApi<Paginated<Booking>>(`/admin/bookings?${params}`);
+};

@@ -1,6 +1,7 @@
-import { api } from "@/lib/api";
+import { authApi } from "@/lib/api";
 import type { TripBooking } from "@/types/booking";
 import type { MonthlyDashboardStat } from "@/types/dashboard";
+import type { Train } from "@/types/train";
 
 export type OperatorStats = {
   totalTrains: number;
@@ -14,12 +15,14 @@ export type OperatorStats = {
   monthly: MonthlyDashboardStat[];
 };
 
-export const fetchOperatorStats = (operatorId: string) =>
-  api<OperatorStats>(
-    `/trains/stats?operatorId=${encodeURIComponent(operatorId)}`,
-  );
+export const fetchOperatorTrains = () => authApi<Train[]>("/trains");
 
-export const fetchOperatorBookings = (operatorId: string) =>
-  api<TripBooking[]>(
-    `/trains/bookings?operatorId=${encodeURIComponent(operatorId)}`,
-  );
+export const fetchOperatorStats = () => authApi<OperatorStats>("/trains/stats");
+
+export const fetchOperatorBookings = () =>
+  authApi<TripBooking[]>("/trains/bookings");
+
+export const cancelOperatorBooking = (pnr: string) =>
+  authApi<TripBooking>(`/trains/bookings/${encodeURIComponent(pnr)}/cancel`, {
+    method: "PATCH",
+  });

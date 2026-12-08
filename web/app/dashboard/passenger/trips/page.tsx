@@ -19,7 +19,7 @@ export default function PassengerTripsPage() {
     if (!email) return;
 
     let active = true;
-    fetchMyBookings(email)
+    fetchMyBookings()
       .then((result) => {
         if (active) {
           setBookings(result);

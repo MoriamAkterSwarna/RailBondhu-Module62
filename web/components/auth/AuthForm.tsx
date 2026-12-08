@@ -6,7 +6,6 @@ import { useState, type FormEvent } from "react";
 import { ArrowRight, ShieldCheck, TrainFront, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
-import { cn } from "@/lib/utils";
 
 const roles = [
   {
@@ -29,8 +28,6 @@ const roles = [
   },
 ] as const;
 
-type Role = (typeof roles)[number]["value"];
-
 const inputClassName =
   "h-11 w-full rounded-lg border border-border bg-background px-3.5 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-[#15653D] focus:ring-2 focus:ring-[#15653D]/20";
 
@@ -42,7 +39,6 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [role, setRole] = useState<Role>("passenger");
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
@@ -57,7 +53,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
 
     setPending(true);
     const result = isSignUp
-      ? await authClient.signUp.email({ name, email, password, role })
+      ? await authClient.signUp.email({ name, email, password })
       : await authClient.signIn.email({ email, password });
     setPending(false);
 
@@ -231,50 +227,10 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
               )}
 
               {isSignUp && (
-                <fieldset>
-                  <legend className="mb-2 text-sm font-medium text-foreground">
-                    Sign up as
-                  </legend>
-                  <div className="grid grid-cols-3 gap-2">
-                    {roles.map((item) => {
-                      const Icon = item.icon;
-                      const selected = role === item.value;
-                      return (
-                        <label
-                          key={item.value}
-                          className={cn(
-                            "flex cursor-pointer flex-col items-center gap-1.5 rounded-lg border px-2 py-3 text-center transition-colors",
-                            selected
-                              ? "border-[#15653D] bg-[#15653D]/5 ring-1 ring-[#15653D]"
-                              : "border-border hover:border-[#15653D]/40 hover:bg-muted/50",
-                          )}
-                        >
-                          <input
-                            type="radio"
-                            name="role"
-                            value={item.value}
-                            checked={selected}
-                            onChange={() => setRole(item.value)}
-                            className="sr-only"
-                          />
-                          <Icon
-                            className={cn(
-                              "size-5",
-                              selected ? "text-[#15653D]" : "text-muted-foreground",
-                            )}
-                            aria-hidden
-                          />
-                          <span className="text-xs font-medium text-foreground">
-                            {item.label}
-                          </span>
-                        </label>
-                      );
-                    })}
-                  </div>
-                  <p className="mt-2 text-xs text-muted-foreground">
-                    {roles.find((item) => item.value === role)?.description}
-                  </p>
-                </fieldset>
+                <p className="text-xs text-muted-foreground">
+                  New accounts start as passengers. Operator and admin roles are
+                  assigned by an administrator.
+                </p>
               )}
 
               {error && (

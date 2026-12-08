@@ -16,13 +16,10 @@ export default function OperatorTripsPage() {
 
   useEffect(() => {
     if (sessionPending) return;
-    if (!operatorId) {
-      setLoading(false);
-      return;
-    }
+    if (!operatorId) return;
 
     let active = true;
-    fetchOperatorBookings(operatorId)
+    fetchOperatorBookings()
       .then((result) => {
         if (active) {
           setBookings(result);
@@ -71,7 +68,11 @@ export default function OperatorTripsPage() {
       <p className="mt-1 text-sm text-muted-foreground">
         Bookings and passenger manifests for trips on your trains.
       </p>
-      <TripsList bookings={bookings} loading={loading} error={error} />
+      <TripsList
+        bookings={bookings}
+        loading={Boolean(operatorId) && loading}
+        error={error}
+      />
     </div>
   );
 }

@@ -1,15 +1,11 @@
-import { api } from "@/lib/api";
+import { authApi } from "@/lib/api";
 import type { Transaction } from "@/types/transaction";
 
 export const fetchAdminTransactions = () =>
-  api<Transaction[]>("/payment/transactions");
+  authApi<Transaction[]>("/payment/transactions");
 
-export const fetchPassengerTransactions = (email: string) =>
-  api<Transaction[]>(
-    `/payment/transactions/passenger?email=${encodeURIComponent(email)}`,
-  );
+export const fetchPassengerTransactions = () =>
+  authApi<Transaction[]>("/payment/transactions/passenger");
 
-export const fetchOperatorTransactions = (operatorId: string) =>
-  api<Transaction[]>(
-    `/payment/transactions/operator?operatorId=${encodeURIComponent(operatorId)}`,
-  );
+export const fetchOperatorTransactions = () =>
+  authApi<Transaction[]>("/payment/transactions/operator");

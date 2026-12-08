@@ -4,7 +4,7 @@ import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { api } from "@/lib/api";
+import { authApi } from "@/lib/api";
 import { authClient } from "@/lib/auth-client";
 import type { Station } from "@/types/station";
 import { SEAT_CLASSES, type SeatClassCode, type Train } from "@/types/train";
@@ -59,7 +59,7 @@ export function TrainForm({ stations }: { stations: Station[] }) {
     setError("");
 
     try {
-      const train = await api<Train>("/trains", {
+      const train = await authApi<Train>("/trains", {
         method: "POST",
         body: JSON.stringify({
           name: form.get("name"),
@@ -73,7 +73,6 @@ export function TrainForm({ stations }: { stations: Station[] }) {
             fare: Number(row.fare),
             seats: Number(row.seats),
           })),
-          operatorId: session.user.id,
         }),
       });
 

@@ -4,8 +4,9 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Plus } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
-import { api, fetchStations, type Station } from "@/lib/api";
+import { fetchStations, type Station } from "@/lib/api";
 import { authClient } from "@/lib/auth-client";
+import { fetchOperatorTrains } from "@/lib/operator";
 import { SEAT_CLASSES, type Train } from "@/types/train";
 
 export default function MyTrainsPage() {
@@ -21,10 +22,7 @@ export default function MyTrainsPage() {
     if (!operatorId) return;
 
     let active = true;
-    Promise.all([
-      api<Train[]>(`/trains?operatorId=${encodeURIComponent(operatorId)}`),
-      fetchStations(),
-    ])
+    Promise.all([fetchOperatorTrains(), fetchStations()])
       .then(([data, stationList]) => {
         if (active) {
           setTrains(data);

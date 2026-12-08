@@ -1,6 +1,13 @@
+import { getToken } from "@/lib/get-token";
 import type { ScheduleTrain } from "@/types/schedule";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000";
+const API_URL =
+  process.env.API_UPSTREAM_URL ??
+  process.env.NEXT_PUBLIC_API_URL ??
+  "http://localhost:5000";
+
+const resolveUrl = (path: string) =>
+  typeof window === "undefined" ? `${API_URL}${path}` : path;
 
 export type Station = {
   id: string;
@@ -31,7 +38,7 @@ const normalizeStation = (record: StationRecord): Station => ({
 const request = async <T>(path: string, init?: RequestInit): Promise<T> => {
   let response: Response;
   try {
-    response = await fetch(`${API_URL}${path}`, {
+    response = await fetch(resolveUrl(path), {
       ...init,
       headers: {
         "Content-Type": "application/json",
@@ -44,6 +51,9 @@ const request = async <T>(path: string, init?: RequestInit): Promise<T> => {
   }
 
   if (!response.ok) {
+    if (response.status === 401 && typeof window !== "undefined") {
+      window.location.replace("/login");
+    }
     const payload = (await response.json().catch(() => null)) as {
       message?: unknown;
     } | null;
@@ -60,6 +70,14 @@ const request = async <T>(path: string, init?: RequestInit): Promise<T> => {
   return (await response.json()) as T;
 };
 
+export const authApi = async <T>(path: string, init?: RequestInit): Promise<T> => {
+  const token = await getToken();
+  if (!token) throw new Error("Please log in to continue");
+  return api<T>(path, {
+    ...init,
+    headers: { ...init?.headers, Authorization: `Bearer ${token}` },
+  });
+};
 export const api = async <T>(path: string, init?: RequestInit): Promise<T> => {
   const normalized = path.startsWith("/api/")
     ? path
@@ -99,7 +117,7 @@ export const fetchStations = async (search?: string): Promise<Station[]> => {
 export const createStation = async (
   station: StationInput,
 ): Promise<Station> => {
-  const record = await request<StationRecord>("/api/stations", {
+  const record = await authApi<StationRecord>("/stations", {
     method: "POST",
     body: JSON.stringify(station),
   });
@@ -110,13 +128,18 @@ export const updateStation = async (
   code: string,
   station: Partial<StationInput>,
 ): Promise<Station> => {
-  const record = await request<StationRecord>(`/api/stations/${code}`, {
-    method: "PUT",
-    body: JSON.stringify(station),
-  });
+  const record = await authApi<StationRecord>(
+    `/stations/${encodeURIComponent(code)}`,
+    {
+      method: "PUT",
+      body: JSON.stringify(station),
+    },
+  );
   return normalizeStation(record);
 };
 
 export const deleteStation = async (code: string): Promise<null> => {
-  return request<null>(`/api/stations/${code}`, { method: "DELETE" });
+  return authApi<null>(`/stations/${encodeURIComponent(code)}`, {
+    method: "DELETE",
+  });
 };

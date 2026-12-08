@@ -131,10 +131,7 @@ const getByPnr = async (req: Request<{ pnr: string }>, res: Response) => {
 };
 
 const list = async (req: Request, res: Response) => {
-  const email = field(req.query.email);
-  if (!email) {
-    return res.status(400).json({ message: "email is required" });
-  }
+  const email = req.user!.email;
   return res.json(await bookingService.listBookings(email));
 };
 

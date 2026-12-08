@@ -23,7 +23,7 @@ export default function PassengerBookingsPage() {
     const email = session?.user.email;
     if (!email) return;
     let active = true;
-    fetchMyBookings(email)
+    fetchMyBookings()
       .then((result) => {
         if (active) setBookings(result);
       })

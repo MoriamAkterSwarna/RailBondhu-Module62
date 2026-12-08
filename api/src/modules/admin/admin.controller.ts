@@ -1,5 +1,15 @@
 import type { Request, Response } from "express";
+import type { Filter } from "mongodb";
+import type { BookingDoc, BookingStatus } from "../booking/booking.model.js";
+import { getPagination } from "../../utils/pagination.js";
 import { adminService } from "./admin.service.js";
+
+const BOOKING_STATUSES: BookingStatus[] = [
+  "PENDING_PAYMENT",
+  "CONFIRMED",
+  "FAILED",
+  "CANCELLED",
+];
 
 const field = (value: unknown) =>
   typeof value === "string" ? value.trim() : "";
@@ -30,8 +40,20 @@ const stats = async (_req: Request, res: Response) => {
   return res.json(await adminService.getStats());
 };
 
-const bookings = async (_req: Request, res: Response) => {
-  return res.json(await adminService.listBookings());
+const bookings = async (req: Request, res: Response) => {
+  const pagination = getPagination(req.query);
+  const status = field(req.query.status);
+  const search = field(req.query.search).toUpperCase();
+
+  const filter: Filter<BookingDoc> = {};
+  if (BOOKING_STATUSES.includes(status as BookingStatus)) {
+    filter.status = status as BookingStatus;
+  }
+  if (search) {
+    filter.pnr = search;
+  }
+
+  return res.json(await adminService.listBookings(filter, pagination));
 };
 
 export const adminController = { trains, updateStatus, stats, bookings };

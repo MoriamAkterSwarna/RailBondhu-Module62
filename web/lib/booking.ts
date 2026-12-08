@@ -1,4 +1,4 @@
-import { api, type PaymentInitiation } from "@/lib/api";
+import { api, authApi, type PaymentInitiation } from "@/lib/api";
 import type {
   Booking,
   BookingDraft,
@@ -76,8 +76,7 @@ export const createBooking = (draft: BookingDraft) =>
 export const fetchBooking = (pnr: string) =>
   api<Booking>(`/bookings/${encodeURIComponent(pnr)}`);
 
-export const fetchMyBookings = (email: string) =>
-  api<Booking[]>(`/bookings?email=${encodeURIComponent(email)}`);
+export const fetchMyBookings = () => authApi<Booking[]>("/bookings");
 
 export const initiateBookingPayment = (pnr: string) =>
   api<PaymentInitiation>("/payment/init", {

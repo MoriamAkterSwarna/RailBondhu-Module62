@@ -1,4 +1,5 @@
 import express from "express";
+import "./types/express.js";
 import { routes } from "./routes/index.js";
 import { env } from "./config/env.js";
 import cors from "cors";

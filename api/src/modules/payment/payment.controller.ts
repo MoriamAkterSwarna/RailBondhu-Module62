@@ -114,21 +114,11 @@ const init = async (req: Request, res: Response) => {
 const listTransactions = async (_req: Request, res: Response) =>
   res.json(await transactionService.listAll());
 
-const listPassengerTransactions = async (req: Request, res: Response) => {
-  const email = field(req.query.email);
-  if (!email) {
-    return res.status(400).json({ message: "email is required" });
-  }
-  return res.json(await transactionService.listForPassenger(email));
-};
+const listPassengerTransactions = async (req: Request, res: Response) =>
+  res.json(await transactionService.listForPassenger(req.user!.email));
 
-const listOperatorTransactions = async (req: Request, res: Response) => {
-  const operatorId = field(req.query.operatorId);
-  if (!operatorId) {
-    return res.status(400).json({ message: "operatorId is required" });
-  }
-  return res.json(await transactionService.listForOperator(operatorId));
-};
+const listOperatorTransactions = async (req: Request, res: Response) =>
+  res.json(await transactionService.listForOperator(req.user!.id));
 
 const success = async (req: Request, res: Response) => {
   const tran_id = field(req.body?.tran_id);

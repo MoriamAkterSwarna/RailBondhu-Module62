@@ -40,23 +40,25 @@ const create = async (req: Request, res: Response) => {
     departureTime,
     arrivalTime,
     classes,
-    operatorId,
   } = req.body ?? {};
 
-  
-
-  const fromId = String(fromStationId);
-  const toId = String(toStationId);
-  
+  const fromId = String(fromStationId ?? "");
+  const toId = String(toStationId ?? "");
 
   const classError = checkClasses(classes);
- 
+  if (classError) {
+    return res.status(400).json({ message: classError });
+  }
 
   const [from, to] = await Promise.all([
     stationService.getStationById(fromId),
     stationService.getStationById(toId),
   ]);
-  
+  if (!from || !to) {
+    return res
+      .status(400)
+      .json({ message: "Unknown departure or arrival station" });
+  }
 
   const train = await trainService.createTrain({
     name: String(name),
@@ -70,38 +72,40 @@ const create = async (req: Request, res: Response) => {
       fare: Number(item.fare),
       seats: Number(item.seats),
     })),
-    operatorId: String(operatorId),
+    operatorId: req.user!.id,
   });
 
   return res.status(201).json(train);
 };
 
 const listByOperator = async (req: Request, res: Response) => {
-  const { operatorId } = req.query;
-  if (typeof operatorId !== "string" || !operatorId) {
-    return res.status(400).json({ message: "operatorId is required" });
-  }
-
-  const trains = await trainService.getTrainsByOperator(operatorId);
+  const trains = await trainService.getTrainsByOperator(req.user!.id);
   return res.status(200).json(trains);
 };
 
 const statsByOperator = async (req: Request, res: Response) => {
-  const { operatorId } = req.query;
-  if (typeof operatorId !== "string" || !operatorId) {
-    return res.status(400).json({ message: "operatorId is required" });
-  }
-
-  return res.json(await trainService.getStatsByOperator(operatorId));
+  return res.json(await trainService.getStatsByOperator(req.user!.id));
 };
 
 const bookingsByOperator = async (req: Request, res: Response) => {
-  const { operatorId } = req.query;
-  if (typeof operatorId !== "string" || !operatorId) {
-    return res.status(400).json({ message: "operatorId is required" });
-  }
+  return res.json(await trainService.getBookingsByOperator(req.user!.id));
+};
 
-  return res.json(await trainService.getBookingsByOperator(operatorId));
+const cancelBooking = async (req: Request<{ pnr: string }>, res: Response) => {
+  try {
+    const booking = await trainService.cancelBookingByOperator(
+      req.user!.id,
+      String(req.params.pnr ?? "").toUpperCase(),
+    );
+    if (!booking) {
+      return res.status(404).json({ message: "Trip not found" });
+    }
+    return res.json(booking);
+  } catch (error) {
+    return res.status(409).json({
+      message: error instanceof Error ? error.message : "Could not cancel trip",
+    });
+  }
 };
 
 const getOne = async (req: Request<{ id: string }>, res: Response) => {
@@ -126,6 +130,7 @@ export const trainController = {
   listByOperator,
   statsByOperator,
   bookingsByOperator,
+  cancelBooking,
   getOne,
   schedule,
 };

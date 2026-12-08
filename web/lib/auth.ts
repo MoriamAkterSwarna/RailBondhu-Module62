@@ -1,14 +1,17 @@
 import { betterAuth } from "better-auth";
 import { mongodbAdapter } from "better-auth/adapters/mongodb";
 import { nextCookies } from "better-auth/next-js";
+import { jwt } from "better-auth/plugins";
 import { MongoClient } from "mongodb";
 
 const mongoClient = new MongoClient(
   process.env.MONGODB_URI ?? "mongodb://127.0.0.1:27017",
 );
 
+const baseURL = process.env.BETTER_AUTH_URL ?? "http://localhost:3000";
+
 export const auth = betterAuth({
-  baseURL: process.env.BETTER_AUTH_URL ?? "http://localhost:3000",
+  baseURL,
   trustedOrigins: async () => {
     const origins: string[] = [];
     if (process.env.VERCEL_URL) origins.push(`https://${process.env.VERCEL_URL}`);
@@ -27,8 +30,23 @@ export const auth = betterAuth({
       role: {
         type: ["passenger", "operator", "admin"],
         defaultValue: "passenger",
+        input: false,
       },
     },
   },
-  plugins: [nextCookies()],
+  plugins: [
+    jwt({
+      jwt: {
+        issuer: baseURL,
+        audience: baseURL,
+        expirationTime: "15m",
+        definePayload: ({ user }) => ({
+          name: user.name,
+          email: user.email,
+          role: user.role,
+        }),
+      },
+    }),
+    nextCookies(),
+  ],
 });
